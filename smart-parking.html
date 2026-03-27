@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ParkSmart — Intelligent Vehicle Parking System</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Exo+2:ital,wght@0,300;0,400;0,600;0,800;1,300&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #050810;
+  --bg2: #080c16;
+  --panel: #0c1220;
+  --panel2: #101828;
+  --border: #1a2540;
+  --border2: #243050;
+  --cyan: #00e5ff;
+  --cyan-dim: rgba(0,229,255,0.15);
+  --cyan-glow: rgba(0,229,255,0.4);
+  --green: #00ff88;
+  --green-dim: rgba(0,255,136,0.12);
+  --red: #ff3d6b;
+  --red-dim: rgba(255,61,107,0.12);
+  --amber: #ffaa00;
+  --amber-dim: rgba(255,170,0,0.12);
+  --text: #c8d8f0;
+  --muted: #4a6080;
+  --white: #e8f0ff;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Exo 2', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── GRID BG ── */
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background-image:
+    linear-gradient(rgba(0,229,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,255,0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events:none; z-index:0;
+}
+
+body::after {
+  content:'';
+  position:fixed; inset:0;
+  background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0,100,180,0.18) 0%, transparent 60%);
+  pointer-events:none; z-index:0;
+}
+
+/* ── HEADER ── */
+header {
+  position: sticky; top:0; z-index:100;
+  background: rgba(5,8,16,0.9);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 40px;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 64px;
+}
+
+.logo {
+  display: flex; align-items: center; gap: 14px;
+}
+
+.logo-icon {
+  width: 36px; height: 36px;
+  border: 1.5px solid var(--cyan);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+  box-shadow: 0 0 12px var(--cyan-glow), inset 0 0 12px var(--cyan-dim);
+  animation: iconPulse 3s ease-in-out infinite;
+}
+
+@keyframes iconPulse {
+  0%,100% { box-shadow: 0 0 12px var(--cyan-glow), inset 0 0 12px var(--cyan-dim); }
+  50% { box-shadow: 0 0 24px var(--cyan-glow), inset 0 0 20px var(--cyan-dim); }
+}
+
+.logo h1 {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.5rem; font-weight: 700;
+  letter-spacing: 3px; text-transform: uppercase;
+  color: var(--white);
+}
+
+.logo h1 span { color: var(--cyan); }
+
+.logo-sub {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.6rem; letter-spacing: 2px;
+  color: var(--muted); text-transform: uppercase;
+}
+
+nav { display: flex; gap: 4px; }
+
+.nav-btn {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.78rem; font-weight: 600;
+  letter-spacing: 2px; text-transform: uppercase;
+  padding: 8px 18px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.nav-btn:hover, .nav-btn.active {
+  color: var(--cyan);
+  border-color: var(--border2);
+  background: var(--cyan-dim);
+}
+
+.header-right {
+  display: flex; align-items: center; gap: 16px;
+}
+
+.sys-status {
+  display: flex; align-items: center; gap: 7px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.65rem; letter-spacing: 1.5px;
+  color: var(--green);
+}
+
+.sys-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  animation: blink 2s infinite;
+}
+
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+/* ── SECTIONS ── */
+.section { position: relative; z-index: 1; }
+.section.hidden { display: none; }
+
+/* ── HERO / DASHBOARD ── */
+.dashboard { padding: 32px 40px; }
+
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.section-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.1rem; font-weight: 700;
+  letter-spacing: 3px; text-transform: uppercase;
+  color: var(--cyan);
+  display: flex; align-items: center; gap: 10px;
+}
+
+.section-title::before {
+  content:'';
+  width: 3px; height: 18px;
+  background: var(--cyan);
+  border-radius: 2px;
+  box-shadow: 0 0 8px var(--cyan);
+}
+
+/* ── KPI CARDS ── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.kpi-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 24px;
+  position: relative; overflow: hidden;
+  transition: border-color 0.3s, transform 0.2s;
+  animation: fadeSlideUp 0.5s ease both;
+}
+
+.kpi-card:nth-child(1){animation-delay:0.05s}
+.kpi-card:nth-child(2){animation-delay:0.1s}
+.kpi-card:nth-child(3){animation-delay:0.15s}
+.kpi-card:nth-child(4){animation-delay:0.2s}
+
+@keyframes fadeSlideUp {
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.kpi-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+
+.kpi-card::after {
+  content:'';
+  position:absolute; top:0; left:0; right:0; height:2px;
+  border-radius: 2px 2px 0 0;
+}
+
+.kpi-card.total::after   { background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+.kpi-card.avail::after   { background: var(--green); box-shadow: 0 0 10px var(--green); }
+.kpi-card.occup::after   { background: var(--red); box-shadow: 0 0 10px var(--red); }
+.kpi-card.revenue::after { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+
+.kpi-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.6rem; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 8px;
+}
+
+.kpi-value {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 2.4rem; font-weight: 700; line-height: 1;
+  color: var(--white);
+}
+
+.kpi-value.cyan  { color: var(--cyan); text-shadow: 0 0 20px var(--cyan-glow); }
+.kpi-value.green { color: var(--green); text-shadow: 0 0 20px rgba(0,255,136,0.4); }
+.kpi-value.red   { color: var(--red);   text-shadow: 0 0 20px rgba(255,61,107,0.4); }
+.kpi-value.amber { color: var(--amber); text-shadow: 0 0 20px rgba(255,170,0,0.4); }
+
+.kpi-sub { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+
+/* ── FLOOR GRID ── */
+.floor-wrap {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px;
+  margin-bottom: 28px;
+}
+
+.floor-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px; flex-wrap: wrap; gap: 12px;
+}
+
+.floor-tabs {
+  display: flex; gap: 6px;
+}
+
+.floor-tab {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.72rem; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase;
+  padding: 7px 16px;
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--muted);
+  border-radius: 6px; cursor: pointer;
+  transition: all 0.2s;
+}
+
+.floor-tab.active {
+  background: var(--cyan-dim);
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.legend {
+  display: flex; gap: 16px; align-items: center;
+}
+
+.leg-item {
+  display: flex; align-items: center; gap: 6px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.6rem; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--muted);
+}
+
+.leg-dot {
+  width: 10px; height: 10px; border-radius: 3px;
+}
+
+.leg-dot.avail { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.leg-dot.occup { background: var(--red); }
+.leg-dot.reserved { background: var(--amber); }
+.leg-dot.disabled { background: var(--muted); }
+
+.parking-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 8px;
+}
+
+.spot {
+  aspect-ratio: 3/4;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.55rem;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.spot::before {
+  content:'';
+  position:absolute; inset:0;
+  background: linear-gradient(180deg, rgba(255,255,255,0.04) 0%, transparent 100%);
+}
+
+.spot-num {
+  font-size: 0.58rem; letter-spacing: 1px;
+  font-weight: 600;
+}
+
+.spot-icon { font-size: 1rem; margin-bottom: 2px; }
+
+.spot.available {
+  background: var(--green-dim);
+  border-color: rgba(0,255,136,0.3);
+  color: var(--green);
+}
+.spot.available:hover {
+  background: rgba(0,255,136,0.22);
+  border-color: var(--green);
+  transform: scale(1.05);
+  box-shadow: 0 0 14px rgba(0,255,136,0.3);
+}
+
+.spot.occupied {
+  background: var(--red-dim);
+  border-color: rgba(255,61,107,0.2);
+  color: var(--red);
+  cursor: default;
+}
+
+.spot.reserved {
+  background: var(--amber-dim);
+  border-color: rgba(255,170,0,0.3);
+  color: var(--amber);
+}
+.spot.reserved:hover {
+  border-color: var(--amber);
+  transform: scale(1.05);
+}
+
+.spot.disabled {
+  background: rgba(255,255,255,0.02);
+  border-color: var(--border);
+  color: var(--muted);
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.aisle {
+  grid-column: span 10;
+  height: 18px;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.aisle-line {
+  width: 100%; height: 2px;
+  background: repeating-linear-gradient(90deg, var(--border2) 0, var(--border2) 10px, transparent 10px, transparent 20px);
+}
+
+/* ── BOOKING MODAL ── */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(5,8,16,0.85);
+  backdrop-filter: blur(8px);
+  z-index: 200;
+  display: none; align-items: center; justify-content: center;
+}
+.overlay.open { display: flex; }
+
+.modal {
+  background: var(--panel);
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  width: 460px; max-width: 95vw;
+  padding: 32px;
+  animation: modalIn 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow: 0 0 60px rgba(0,229,255,0.1);
+  position: relative;
+}
+
+@keyframes modalIn {
+  from{opacity:0;transform:scale(0.9)}
+  to{opacity:1;transform:scale(1)}
+}
+
+.modal-close {
+  position: absolute; top: 16px; right: 16px;
+  width: 30px; height: 30px;
+  border-radius: 6px;
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer; font-size: 1rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.modal-close:hover { color: var(--red); border-color: var(--red); }
+
+.modal-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.2rem; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--white); margin-bottom: 6px;
+}
+
+.modal-spot-info {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--cyan-dim);
+  border: 1px solid var(--cyan);
+  border-radius: 20px;
+  padding: 4px 14px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.68rem; letter-spacing: 2px;
+  color: var(--cyan); margin-bottom: 24px;
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-group label {
+  display: block;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.6rem; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 7px;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  color: var(--white);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.82rem;
+  padding: 11px 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px var(--cyan-dim);
+}
+
+.form-group select option { background: var(--panel); }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.fee-display {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 14px 16px;
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 20px;
+}
+
+.fee-label { font-family: 'Share Tech Mono', monospace; font-size: 0.6rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+.fee-value { font-family: 'Rajdhani', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--amber); }
+
+.btn {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.78rem; font-weight: 700;
+  letter-spacing: 2.5px; text-transform: uppercase;
+  padding: 13px 24px;
+  border: none; border-radius: 8px;
+  cursor: pointer; transition: all 0.2s;
+}
+
+.btn-primary {
+  background: var(--cyan);
+  color: var(--bg);
+  width: 100%;
+  box-shadow: 0 4px 20px var(--cyan-glow);
+}
+.btn-primary:hover { background: #33eeff; transform: translateY(-1px); box-shadow: 0 6px 28px var(--cyan-glow); }
+
+.btn-danger {
+  background: var(--red-dim);
+  color: var(--red);
+  border: 1px solid var(--red);
+  width: 100%;
+}
+.btn-danger:hover { background: rgba(255,61,107,0.2); }
+
+.btn-outline {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border2);
+  flex: 1;
+}
+.btn-outline:hover { color: var(--text); border-color: var(--text); }
+
+/* ── BOOKINGS TABLE ── */
+.bookings-section { padding: 0 40px 40px; }
+
+.data-table-wrap {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.table-toolbar {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; gap: 12px; align-items: center;
+}
+
+.search-box {
+  flex: 1; position: relative;
+}
+
+.search-box input {
+  width: 100%;
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 7px;
+  color: var(--white);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.75rem;
+  padding: 9px 14px 9px 36px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.search-box input:focus { border-color: var(--cyan); }
+
+.search-box::before {
+  content:'⌕';
+  position:absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  color: var(--muted); font-size: 1rem;
+}
+
+.filter-sel {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 7px;
+  color: var(--text);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.72rem;
+  padding: 9px 12px;
+  outline: none; cursor: pointer;
+}
+
+.filter-sel option { background: var(--panel); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead { background: var(--panel2); }
+
+th {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.65rem; font-weight: 700;
+  letter-spacing: 2.5px; text-transform: uppercase;
+  color: var(--muted);
+  padding: 13px 16px; text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+td {
+  padding: 13px 16px;
+  font-size: 0.8rem;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  vertical-align: middle;
+}
+
+tr:last-child td { border-bottom: none; }
+
+tbody tr { transition: background 0.15s; animation: rowIn 0.3s ease; }
+tbody tr:hover { background: rgba(0,229,255,0.03); }
+
+@keyframes rowIn {
+  from{opacity:0;transform:translateX(-6px)}
+  to{opacity:1;transform:translateX(0)}
+}
+
+.plate-tag {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.78rem;
+  background: var(--panel2);
+  border: 1px solid var(--border2);
+  border-radius: 5px;
+  padding: 3px 9px;
+  color: var(--cyan);
+  letter-spacing: 2px;
+}
+
+.status-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.65rem; font-weight: 700;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  padding: 3px 10px; border-radius: 20px;
+}
+
+.status-pill::before {
+  content:''; width:6px; height:6px; border-radius:50%;
+}
+
+.status-active   { background:rgba(0,255,136,0.1); color:var(--green); }
+.status-active::before { background:var(--green); box-shadow:0 0 6px var(--green); }
+.status-completed{ background:rgba(0,229,255,0.1); color:var(--cyan); }
+.status-completed::before { background:var(--cyan); }
+.status-reserved { background:var(--amber-dim); color:var(--amber); }
+.status-reserved::before { background:var(--amber); }
+.status-cancelled{ background:rgba(255,61,107,0.1); color:var(--red); }
+.status-cancelled::before { background:var(--red); }
+
+.v-type-badge {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.6rem; letter-spacing: 1px;
+  padding: 2px 8px; border-radius: 4px;
+}
+.type-car { background:rgba(0,229,255,0.1); color:var(--cyan); }
+.type-bike { background:rgba(0,255,136,0.1); color:var(--green); }
+.type-truck { background:rgba(255,170,0,0.1); color:var(--amber); }
+.type-ev { background:rgba(180,100,255,0.1); color:#b464ff; }
+
+.icon-btn {
+  width: 30px; height: 30px; border-radius: 6px;
+  border: 1px solid var(--border2);
+  background: transparent; color: var(--muted);
+  cursor: pointer; font-size: 0.8rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.icon-btn.edit:hover { color: var(--cyan); border-color: var(--cyan); background: var(--cyan-dim); }
+.icon-btn.del:hover  { color: var(--red);  border-color: var(--red);  background: var(--red-dim); }
+
+.empty-row td {
+  text-align: center; padding: 48px;
+  color: var(--muted); font-size: 0.82rem;
+}
+
+/* ── VEHICLES SECTION ── */
+.vehicles-section { padding: 0 40px 40px; }
+
+.vehicle-cards {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr));
+  gap: 16px;
+}
+
+.vehicle-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  transition: border-color 0.2s, transform 0.2s;
+  animation: fadeSlideUp 0.4s ease both;
+  position: relative;
+}
+
+.vehicle-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+
+.vc-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+
+.vc-plate {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 1rem; color: var(--cyan);
+  letter-spacing: 3px; font-weight: 600;
+}
+
+.vc-owner {
+  font-family: 'Exo 2', sans-serif;
+  font-size: 0.78rem; color: var(--muted);
+  margin-top: 2px;
+}
+
+.vc-actions { display: flex; gap: 6px; }
+
+.vc-row {
+  display: flex; justify-content: space-between;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.75rem;
+}
+
+.vc-row:last-child { border-bottom: none; }
+.vc-key { color: var(--muted); font-family: 'Share Tech Mono', monospace; font-size: 0.62rem; letter-spacing: 1px; text-transform: uppercase; }
+.vc-val { color: var(--text); font-weight: 500; }
+
+/* ── ADD VEHICLE FORM ── */
+.add-vehicle-modal .modal { width: 500px; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 28px; right: 28px; z-index: 999;
+  background: var(--panel2);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  padding: 14px 20px;
+  display: flex; align-items: center; gap: 12px;
+  font-size: 0.8rem;
+  transform: translateY(80px); opacity: 0;
+  transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  max-width: 340px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.success { border-color: var(--green); }
+.toast.error   { border-color: var(--red); }
+.toast.info    { border-color: var(--cyan); }
+
+/* ── CONFIRM MODAL ── */
+.confirm-modal .modal { width: 380px; }
+.confirm-modal .modal p { color: var(--muted); font-size: 0.8rem; line-height: 1.6; margin: 10px 0 24px; }
+.confirm-btns { display: flex; gap: 10px; }
+.btn-confirm-del { background:var(--red); color:white; flex:1; font-family:'Rajdhani',sans-serif; font-size:0.72rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:11px; border:none; border-radius:7px; cursor:pointer; transition:background 0.2s; }
+.btn-confirm-del:hover { background:#d9234f; }
+
+/* ── REPORTS ── */
+.reports-section { padding: 0 40px 40px; }
+
+.report-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+
+.report-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.report-card h3 {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.85rem; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--cyan); margin-bottom: 20px;
+  display: flex; align-items: center; gap: 8px;
+}
+
+.bar-row {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 12px; font-size: 0.75rem;
+}
+
+.bar-label { width: 80px; color: var(--muted); font-family: 'Share Tech Mono', monospace; font-size: 0.62rem; }
+.bar-track { flex: 1; background: var(--bg2); border-radius: 4px; height: 8px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 4px; transition: width 1s ease; }
+.bar-fill.cyan  { background: var(--cyan); box-shadow: 0 0 8px var(--cyan-glow); }
+.bar-fill.green { background: var(--green); }
+.bar-fill.amber { background: var(--amber); }
+.bar-fill.red   { background: var(--red); }
+.bar-fill.purple { background: #b464ff; }
+.bar-count { width: 30px; text-align: right; color: var(--text); font-weight: 600; }
+
+.revenue-stat { text-align: center; padding: 20px 0; }
+.revenue-amount { font-family: 'Rajdhani', sans-serif; font-size: 2.8rem; font-weight: 700; color: var(--amber); line-height: 1; }
+.revenue-period { font-family: 'Share Tech Mono', monospace; font-size: 0.62rem; letter-spacing: 2px; color: var(--muted); margin-top: 6px; }
+
+.occ-ring-wrap { display: flex; justify-content: center; margin: 10px 0 16px; }
+
+.occ-ring {
+  width: 120px; height: 120px;
+  border-radius: 50%;
+  background: conic-gradient(var(--red) 0% var(--occ-pct, 62%), var(--green) var(--occ-pct, 62%) 100%);
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+
+.occ-ring::before {
+  content:'';
+  position:absolute; inset:16px;
+  background: var(--panel);
+  border-radius: 50%;
+}
+
+.occ-ring-val {
+  position:relative; z-index:1;
+  font-family:'Rajdhani',sans-serif;
+  font-size:1.6rem; font-weight:700;
+  color: var(--white);
+}
+
+@media(max-width:900px){
+  header { padding: 0 20px; }
+  .dashboard, .bookings-section, .vehicles-section, .reports-section { padding: 20px; }
+  .kpi-grid { grid-template-columns: repeat(2,1fr); }
+  .parking-grid { grid-template-columns: repeat(8,1fr); }
+  .report-grid { grid-template-columns: 1fr; }
+  nav { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">🅿️</div>
+    <div>
+      <h1>Park<span>Smart</span></h1>
+      <div class="logo-sub">Intelligent Vehicle Parking System</div>
+    </div>
+  </div>
+  <nav>
+    <button class="nav-btn active" onclick="showSection('dashboard',this)">Dashboard</button>
+    <button class="nav-btn" onclick="showSection('bookings',this)">Bookings</button>
+    <button class="nav-btn" onclick="showSection('vehicles',this)">Vehicles</button>
+    <button class="nav-btn" onclick="showSection('reports',this)">Reports</button>
+  </nav>
+  <div class="header-right">
+    <div class="sys-status">
+      <div class="sys-dot"></div>
+      <span id="sysLabel">SYSTEM ONLINE</span>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════ DASHBOARD ═══════════════ -->
+<div class="section" id="sec-dashboard">
+  <div class="dashboard">
+    <div class="section-header">
+      <div class="section-title">Live Parking Dashboard</div>
+      <div style="font-family:'Share Tech Mono',monospace;font-size:0.65rem;color:var(--muted)" id="liveClock"></div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card total">
+        <div class="kpi-label">Total Spots</div>
+        <div class="kpi-value cyan" id="kpiTotal">40</div>
+        <div class="kpi-sub">Across 2 floors</div>
+      </div>
+      <div class="kpi-card avail">
+        <div class="kpi-label">Available</div>
+        <div class="kpi-value green" id="kpiAvail">—</div>
+        <div class="kpi-sub">Ready to park</div>
+      </div>
+      <div class="kpi-card occup">
+        <div class="kpi-label">Occupied</div>
+        <div class="kpi-value red" id="kpiOccup">—</div>
+        <div class="kpi-sub">Currently parked</div>
+      </div>
+      <div class="kpi-card revenue">
+        <div class="kpi-label">Today's Revenue</div>
+        <div class="kpi-value amber" id="kpiRevenue">₹0</div>
+        <div class="kpi-sub">Completed sessions</div>
+      </div>
+    </div>
+
+    <div class="floor-wrap">
+      <div class="floor-header">
+        <div class="floor-tabs">
+          <button class="floor-tab active" onclick="setFloor(1,this)">Floor B1</button>
+          <button class="floor-tab" onclick="setFloor(2,this)">Floor B2</button>
+        </div>
+        <div class="legend">
+          <div class="leg-item"><div class="leg-dot avail"></div>Available</div>
+          <div class="leg-item"><div class="leg-dot occup"></div>Occupied</div>
+          <div class="leg-item"><div class="leg-dot reserved"></div>Reserved</div>
+          <div class="leg-item"><div class="leg-dot disabled"></div>Disabled</div>
+        </div>
+      </div>
+      <div class="parking-grid" id="parkingGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ BOOKINGS ═══════════════ -->
+<div class="section hidden" id="sec-bookings">
+  <div class="bookings-section">
+    <div class="section-header" style="margin-bottom:20px;padding-top:32px">
+      <div class="section-title">Booking Records</div>
+      <button class="btn btn-primary" style="padding:10px 20px;width:auto" onclick="openBookingModal()">+ New Booking</button>
+    </div>
+    <div class="data-table-wrap">
+      <div class="table-toolbar">
+        <div class="search-box">
+          <input type="text" placeholder="Search plate, owner, spot..." oninput="renderBookings()" id="bookingSearch" />
+        </div>
+        <select class="filter-sel" id="bookingFilter" onchange="renderBookings()">
+          <option value="all">All Status</option>
+          <option value="active">Active</option>
+          <option value="reserved">Reserved</option>
+          <option value="completed">Completed</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Booking ID</th>
+            <th>Spot</th>
+            <th>Vehicle Plate</th>
+            <th>Owner</th>
+            <th>Type</th>
+            <th>Entry Time</th>
+            <th>Duration</th>
+            <th>Fee</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="bookingTableBody"></tbody>
+      </table>
+      <div id="bookingEmpty" style="display:none;text-align:center;padding:48px;color:var(--muted);font-size:0.82rem;">
+        🅿️ No bookings found. Create a new booking to get started.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ VEHICLES ═══════════════ -->
+<div class="section hidden" id="sec-vehicles">
+  <div class="vehicles-section">
+    <div class="section-header" style="margin-bottom:20px;padding-top:32px">
+      <div class="section-title">Registered Vehicles</div>
+      <button class="btn btn-primary" style="padding:10px 20px;width:auto" onclick="openVehicleModal()">+ Register Vehicle</button>
+    </div>
+    <div class="vehicle-cards" id="vehicleCards"></div>
+    <div id="vehicleEmpty" style="display:none;text-align:center;padding:60px;color:var(--muted);font-size:0.82rem;">
+      🚗 No vehicles registered yet.
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ REPORTS ═══════════════ -->
+<div class="section hidden" id="sec-reports">
+  <div class="reports-section">
+    <div class="section-header" style="margin-bottom:20px;padding-top:32px">
+      <div class="section-title">Analytics & Reports</div>
+    </div>
+    <div class="report-grid" id="reportGrid"></div>
+  </div>
+</div>
+
+<!-- ═══ BOOKING MODAL ═══ -->
+<div class="overlay" id="bookingOverlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeOverlay('bookingOverlay')">✕</button>
+    <div class="modal-title" id="bookingModalTitle">New Booking</div>
+    <div class="modal-spot-info" id="bookingSpotInfo">Select a spot from the grid</div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Spot Number *</label>
+        <select id="bSpot">
+          <option value="">-- Select --</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Vehicle Type *</label>
+        <select id="bType" onchange="calcFee()">
+          <option value="car">🚗 Car</option>
+          <option value="bike">🏍 Bike</option>
+          <option value="truck">🚛 Truck</option>
+          <option value="ev">⚡ EV</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Vehicle Plate *</label>
+      <input type="text" id="bPlate" placeholder="e.g. AP 09 CD 4567" oninput="this.value=this.value.toUpperCase()" />
+    </div>
+
+    <div class="form-group">
+      <label>Owner Name *</label>
+      <input type="text" id="bOwner" placeholder="Full name" />
+    </div>
+
+    <div class="form-group">
+      <label>Phone</label>
+      <input type="tel" id="bPhone" placeholder="+91 XXXXXXXXXX" />
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Entry Date *</label>
+        <input type="date" id="bDate" />
+      </div>
+      <div class="form-group">
+        <label>Entry Time *</label>
+        <input type="time" id="bTime" />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Duration (hrs)</label>
+        <input type="number" id="bDuration" value="2" min="1" max="24" oninput="calcFee()" />
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="bStatus">
+          <option value="active">Active</option>
+          <option value="reserved">Reserved</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="fee-display">
+      <div>
+        <div class="fee-label">Estimated Fee</div>
+        <div style="font-size:0.68rem;color:var(--muted);margin-top:2px;" id="feeBreakdown">Based on type & duration</div>
+      </div>
+      <div class="fee-value" id="feeDisplay">₹0</div>
+    </div>
+
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-outline" onclick="closeOverlay('bookingOverlay')">Cancel</button>
+      <button class="btn btn-primary" style="flex:2" onclick="saveBooking()" id="bookingSaveBtn">Confirm Booking</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ VEHICLE MODAL ═══ -->
+<div class="overlay" id="vehicleOverlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeOverlay('vehicleOverlay')">✕</button>
+    <div class="modal-title" id="vehicleModalTitle">Register Vehicle</div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Plate Number *</label>
+        <input type="text" id="vPlate" placeholder="AP 09 CD 4567" oninput="this.value=this.value.toUpperCase()" />
+      </div>
+      <div class="form-group">
+        <label>Vehicle Type *</label>
+        <select id="vType">
+          <option value="car">🚗 Car</option>
+          <option value="bike">🏍 Bike</option>
+          <option value="truck">🚛 Truck</option>
+          <option value="ev">⚡ EV</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Owner Name *</label>
+      <input type="text" id="vOwner" placeholder="Full name" />
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Phone</label>
+        <input type="tel" id="vPhone" placeholder="+91 XXXXXXXXXX" />
+      </div>
+      <div class="form-group">
+        <label>Make / Model</label>
+        <input type="text" id="vModel" placeholder="e.g. Honda City" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Color</label>
+      <input type="text" id="vColor" placeholder="e.g. White" />
+    </div>
+
+    <div style="display:flex;gap:10px;margin-top:8px">
+      <button class="btn btn-outline" onclick="closeOverlay('vehicleOverlay')">Cancel</button>
+      <button class="btn btn-primary" style="flex:2" onclick="saveVehicle()" id="vehicleSaveBtn">Register</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CONFIRM DELETE ═══ -->
+<div class="overlay confirm-modal" id="confirmOverlay">
+  <div class="modal">
+    <div class="modal-title">⚠ Confirm Delete</div>
+    <p id="confirmMsg">This action cannot be undone.</p>
+    <div class="confirm-btns">
+      <button class="btn btn-outline" onclick="closeOverlay('confirmOverlay')">Cancel</button>
+      <button class="btn-confirm-del" onclick="execDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span id="toastIcon"></span>
+  <span id="toastMsg"></span>
+</div>
+
+<script>
+// ═══ DATABASE (IndexedDB) ═══
+let db;
+const RATES = { car: 30, bike: 15, truck: 60, ev: 25 };
+
+function initDB() {
+  const req = indexedDB.open('ParkSmartDB', 2);
+
+  req.onupgradeneeded = e => {
+    const d = e.target.result;
+    if (!d.objectStoreNames.contains('bookings')) {
+      const bs = d.createObjectStore('bookings', { keyPath:'id', autoIncrement:true });
+      bs.createIndex('status','status',{unique:false});
+      bs.createIndex('plate','plate',{unique:false});
+    }
+    if (!d.objectStoreNames.contains('vehicles')) {
+      const vs = d.createObjectStore('vehicles', { keyPath:'id', autoIncrement:true });
+      vs.createIndex('plate','plate',{unique:true});
+    }
+    if (!d.objectStoreNames.contains('spots')) {
+      d.createObjectStore('spots', { keyPath:'id' });
+    }
+  };
+
+  req.onsuccess = e => {
+    db = e.target.result;
+    initSpots().then(() => {
+      loadAll();
+      seedDemo();
+    });
+  };
+
+  req.onerror = () => toast('error','❌','Database connection failed');
+}
+
+// ═══ SPOTS ═══
+const TOTAL_SPOTS = 40;
+let spots = {};
+let currentFloor = 1;
+let currentEditBookingId = null;
+let currentEditVehicleId = null;
+let pendingDeleteType = null;
+let pendingDeleteId = null;
+
+async function initSpots() {
+  return new Promise(resolve => {
+    const tx = db.transaction(['spots'],'readonly');
+    const store = tx.objectStore('spots');
+    const req = store.getAll();
+    req.onsuccess = () => {
+      if (req.result.length === 0) {
+        const tx2 = db.transaction(['spots'],'readwrite');
+        const s2 = tx2.objectStore('spots');
+        for (let i=1; i<=TOTAL_SPOTS; i++) {
+          const floor = i <= 20 ? 1 : 2;
+          const num = i <= 20 ? i : i-20;
+          const status = [5,10,15,20].includes(num) ? 'disabled' : 'available';
+          s2.put({ id:`${floor}-${num}`, floor, num, status });
+        }
+        tx2.oncomplete = () => { loadSpots().then(resolve); };
+      } else {
+        req.result.forEach(s => spots[s.id] = s);
+        resolve();
+      }
+    };
+  });
+}
+
+function loadSpots() {
+  return new Promise(resolve => {
+    const tx = db.transaction(['spots'],'readonly');
+    const store = tx.objectStore('spots');
+    store.getAll().onsuccess = e => {
+      spots = {};
+      e.target.result.forEach(s => spots[s.id] = s);
+      resolve();
+    };
+  });
+}
+
+function updateSpot(id, status) {
+  return new Promise(resolve => {
+    const tx = db.transaction(['spots'],'readwrite');
+    const store = tx.objectStore('spots');
+    const spot = spots[id];
+    if (spot) {
+      spot.status = status;
+      store.put(spot).onsuccess = () => { spots[id] = spot; resolve(); };
+    } else resolve();
+  });
+}
+
+// ═══ BOOKINGS CRUD ═══
+let bookings = [];
+
+function loadBookings() {
+  return new Promise(resolve => {
+    const tx = db.transaction(['bookings'],'readonly');
+    tx.objectStore('bookings').getAll().onsuccess = e => {
+      bookings = e.target.result.reverse();
+      resolve();
+    };
+  });
+}
+
+// CREATE
+function saveBooking() {
+  const spot = document.getElementById('bSpot').value;
+  const plate = document.getElementById('bPlate').value.trim();
+  const owner = document.getElementById('bOwner').value.trim();
+  const date  = document.getElementById('bDate').value;
+  const time  = document.getElementById('bTime').value;
+  const type  = document.getElementById('bType').value;
+  const dur   = parseInt(document.getElementById('bDuration').value) || 1;
+  const status= document.getElementById('bStatus').value;
+
+  if (!spot || !plate || !owner || !date || !time) {
+    toast('error','⚠️','Please fill all required fields'); return;
+  }
+
+  const fee = RATES[type] * dur;
+  const entryTime = `${date}T${time}`;
+
+  const booking = {
+    spot, plate, owner, phone: document.getElementById('bPhone').value,
+    type, duration: dur, fee, status,
+    entryTime, createdAt: new Date().toISOString()
+  };
+
+  if (currentEditBookingId) {
+    // UPDATE
+    const tx = db.transaction(['bookings'],'readwrite');
+    tx.objectStore('bookings').put({ ...booking, id: currentEditBookingId });
+    tx.oncomplete = () => {
+      closeOverlay('bookingOverlay');
+      loadAll();
+      toast('info','✏️','Booking updated successfully');
+    };
+  } else {
+    // INSERT
+    const tx = db.transaction(['bookings'],'readwrite');
+    tx.objectStore('bookings').add(booking).onsuccess = () => {
+      if (status === 'active' || status === 'reserved') updateSpot(spot, status);
+    };
+    tx.oncomplete = () => {
+      closeOverlay('bookingOverlay');
+      loadAll();
+      toast('success','✅','Booking confirmed!');
+    };
+  }
+}
+
+function editBooking(id) {
+  const b = bookings.find(x => x.id === id);
+  if (!b) return;
+  currentEditBookingId = id;
+  document.getElementById('bookingModalTitle').textContent = 'Edit Booking';
+  document.getElementById('bookingSaveBtn').textContent = 'Update Booking';
+  populateSpotDropdown(b.spot);
+  document.getElementById('bSpot').value = b.spot;
+  document.getElementById('bPlate').value = b.plate;
+  document.getElementById('bOwner').value = b.owner;
+  document.getElementById('bPhone').value = b.phone || '';
+  document.getElementById('bType').value = b.type;
+  document.getElementById('bDuration').value = b.duration;
+  document.getElementById('bStatus').value = b.status;
+  const dt = b.entryTime.split('T');
+  document.getElementById('bDate').value = dt[0];
+  document.getElementById('bTime').value = dt[1] ? dt[1].slice(0,5) : '';
+  document.getElementById('bookingSpotInfo').textContent = `Editing: ${b.spot} • ${b.plate}`;
+  calcFee();
+  document.getElementById('bookingOverlay').classList.add('open');
+}
+
+function deleteRecord(type, id) {
+  const label = type === 'booking'
+    ? `Booking #${id}`
+    : `Vehicle #${id}`;
+  pendingDeleteType = type;
+  pendingDeleteId = id;
+  document.getElementById('confirmMsg').textContent = `Are you sure you want to delete ${label}? This action cannot be undone.`;
+  document.getElementById('confirmOverlay').classList.add('open');
+}
+
+function execDelete() {
+  if (!pendingDeleteType || !pendingDeleteId) return;
+  const store = pendingDeleteType === 'booking' ? 'bookings' : 'vehicles';
+  const tx = db.transaction([store],'readwrite');
+  tx.objectStore(store).delete(pendingDeleteId);
+  tx.oncomplete = () => {
+    if (pendingDeleteType === 'booking') {
+      const b = bookings.find(x=>x.id===pendingDeleteId);
+      if (b && b.spot) updateSpot(b.spot,'available');
+    }
+    closeOverlay('confirmOverlay');
+    loadAll();
+    toast('error','🗑','Record deleted');
+  };
+}
+
+// ═══ VEHICLES CRUD ═══
+let vehicles = [];
+
+function loadVehicles() {
+  return new Promise(resolve => {
+    const tx = db.transaction(['vehicles'],'readonly');
+    tx.objectStore('vehicles').getAll().onsuccess = e => {
+      vehicles = e.target.result;
+      resolve();
+    };
+  });
+}
+
+function saveVehicle() {
+  const plate = document.getElementById('vPlate').value.trim();
+  const owner = document.getElementById('vOwner').value.trim();
+  const type  = document.getElementById('vType').value;
+
+  if (!plate || !owner) { toast('error','⚠️','Plate and Owner are required'); return; }
+
+  const v = {
+    plate, owner, type,
+    phone: document.getElementById('vPhone').value,
+    model: document.getElementById('vModel').value,
+    color: document.getElementById('vColor').value,
+    createdAt: new Date().toISOString()
+  };
+
+  if (currentEditVehicleId) {
+    const tx = db.transaction(['vehicles'],'readwrite');
+    tx.objectStore('vehicles').put({...v, id:currentEditVehicleId});
+    tx.oncomplete = () => { closeOverlay('vehicleOverlay'); loadAll(); toast('info','✏️','Vehicle updated'); };
+  } else {
+    const tx = db.transaction(['vehicles'],'readwrite');
+    tx.objectStore('vehicles').add(v);
+    tx.oncomplete = () => { closeOverlay('vehicleOverlay'); loadAll(); toast('success','✅',`Vehicle ${plate} registered`); };
+  }
+}
+
+function editVehicle(id) {
+  const v = vehicles.find(x=>x.id===id);
+  if (!v) return;
+  currentEditVehicleId = id;
+  document.getElementById('vehicleModalTitle').textContent = 'Edit Vehicle';
+  document.getElementById('vehicleSaveBtn').textContent = 'Save Changes';
+  document.getElementById('vPlate').value = v.plate;
+  document.getElementById('vOwner').value = v.owner;
+  document.getElementById('vType').value  = v.type;
+  document.getElementById('vPhone').value = v.phone || '';
+  document.getElementById('vModel').value = v.model || '';
+  document.getElementById('vColor').value = v.color || '';
+  document.getElementById('vehicleOverlay').classList.add('open');
+}
+
+// ═══ LOAD ALL ═══
+async function loadAll() {
+  await Promise.all([loadBookings(), loadVehicles(), loadSpots()]);
+  updateKPIs();
+  renderParkingGrid();
+  renderBookings();
+  renderVehicles();
+  renderReports();
+}
+
+// ═══ UI RENDERING ═══
+
+function updateKPIs() {
+  const allSpots = Object.values(spots);
+  const avail = allSpots.filter(s=>s.status==='available').length;
+  const occup = allSpots.filter(s=>s.status==='occupied'||s.status==='active').length;
+  const reserved = allSpots.filter(s=>s.status==='reserved').length;
+  const revenue = bookings.filter(b=>b.status==='completed').reduce((a,b)=>a+b.fee,0);
+
+  document.getElementById('kpiTotal').textContent = TOTAL_SPOTS;
+  document.getElementById('kpiAvail').textContent = avail;
+  document.getElementById('kpiOccup').textContent = occup + reserved;
+  document.getElementById('kpiRevenue').textContent = '₹'+revenue.toLocaleString('en-IN');
+}
+
+function renderParkingGrid() {
+  const grid = document.getElementById('parkingGrid');
+  const floorSpots = Object.values(spots).filter(s=>s.floor===currentFloor).sort((a,b)=>a.num-b.num);
+  let html = '';
+  floorSpots.forEach((s,i) => {
+    if (i === 10) html += `<div class="aisle" style="grid-column:span 10"><div class="aisle-line"></div></div>`;
+    const icon = s.status==='available'?'🟢': s.status==='reserved'?'🔶': s.status==='disabled'?'🚫':'🔴';
+    const clickable = s.status==='available' || s.status==='reserved';
+    html += `<div class="spot ${s.status}" title="Spot ${s.id}" onclick="${clickable?`quickBook('${s.id}')`:''}" >
+      <div class="spot-icon">${icon}</div>
+      <div class="spot-num">${String(s.num).padStart(2,'0')}</div>
+    </div>`;
+  });
+  grid.innerHTML = html;
+}
+
+function renderBookings() {
+  const search = document.getElementById('bookingSearch')?.value.toLowerCase() || '';
+  const filter = document.getElementById('bookingFilter')?.value || 'all';
+
+  let filtered = bookings.filter(b => {
+    const matchF = filter==='all' || b.status===filter;
+    const matchS = !search || b.plate.toLowerCase().includes(search) || b.owner.toLowerCase().includes(search) || b.spot.includes(search);
+    return matchF && matchS;
+  });
+
+  const tbody = document.getElementById('bookingTableBody');
+  const empty = document.getElementById('bookingEmpty');
+
+  if (!filtered.length) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  const typeLabels = { car:'🚗 Car', bike:'🏍 Bike', truck:'🚛 Truck', ev:'⚡ EV' };
+  const typeClass = { car:'type-car', bike:'type-bike', truck:'type-truck', ev:'type-ev' };
+
+  tbody.innerHTML = filtered.map(b => {
+    const dt = new Date(b.entryTime);
+    const dtStr = isNaN(dt) ? b.entryTime : dt.toLocaleString('en-IN',{dateStyle:'short',timeStyle:'short'});
+    return `<tr>
+      <td style="font-family:'Share Tech Mono',monospace;font-size:0.72rem;color:var(--muted)">#${String(b.id).padStart(4,'0')}</td>
+      <td><span style="font-family:'Rajdhani',sans-serif;font-weight:700;color:var(--cyan);font-size:0.9rem">${b.spot}</span></td>
+      <td><span class="plate-tag">${b.plate}</span></td>
+      <td style="font-weight:500">${b.owner}</td>
+      <td><span class="v-type-badge ${typeClass[b.type]}">${typeLabels[b.type]}</span></td>
+      <td style="font-family:'Share Tech Mono',monospace;font-size:0.72rem">${dtStr}</td>
+      <td style="color:var(--muted)">${b.duration}h</td>
+      <td style="color:var(--amber);font-family:'Rajdhani',sans-serif;font-weight:700">₹${b.fee}</td>
+      <td><span class="status-pill status-${b.status}">${b.status}</span></td>
+      <td>
+        <div style="display:flex;gap:6px">
+          <button class="icon-btn edit" onclick="editBooking(${b.id})" title="Edit">✏️</button>
+          <button class="icon-btn del"  onclick="deleteRecord('booking',${b.id})" title="Delete">🗑</button>
+          ${b.status==='active'?`<button class="icon-btn" style="color:var(--green);border-color:rgba(0,255,136,0.3)" onclick="completeBooking(${b.id})" title="Complete">✔</button>`:''}
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function completeBooking(id) {
+  const tx = db.transaction(['bookings'],'readwrite');
+  const store = tx.objectStore('bookings');
+  const req = store.get(id);
+  req.onsuccess = () => {
+    const b = req.result;
+    b.status = 'completed';
+    store.put(b).onsuccess = () => updateSpot(b.spot,'available');
+  };
+  tx.oncomplete = () => { loadAll(); toast('success','✅','Session completed'); };
+}
+
+function renderVehicles() {
+  const cards = document.getElementById('vehicleCards');
+  const empty = document.getElementById('vehicleEmpty');
+  const typeIcon = { car:'🚗', bike:'🏍', truck:'🚛', ev:'⚡' };
+
+  if (!vehicles.length) { cards.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+
+  cards.innerHTML = vehicles.map((v,i) => `
+    <div class="vehicle-card" style="animation-delay:${i*0.06}s">
+      <div class="vc-top">
+        <div>
+          <div class="vc-plate">${v.plate}</div>
+          <div class="vc-owner">${v.owner}</div>
+        </div>
+        <div class="vc-actions">
+          <button class="icon-btn edit" onclick="editVehicle(${v.id})">✏️</button>
+          <button class="icon-btn del" onclick="deleteRecord('vehicle',${v.id})">🗑</button>
+        </div>
+      </div>
+      <div class="vc-row"><span class="vc-key">Type</span><span class="vc-val">${typeIcon[v.type]} ${v.type.charAt(0).toUpperCase()+v.type.slice(1)}</span></div>
+      <div class="vc-row"><span class="vc-key">Model</span><span class="vc-val">${v.model||'—'}</span></div>
+      <div class="vc-row"><span class="vc-key">Color</span><span class="vc-val">${v.color||'—'}</span></div>
+      <div class="vc-row"><span class="vc-key">Phone</span><span class="vc-val">${v.phone||'—'}</span></div>
+    </div>
+  `).join('');
+}
+
+function renderReports() {
+  const totalRev = bookings.filter(b=>b.status==='completed').reduce((a,b)=>a+b.fee,0);
+  const byGenre = { car:0, bike:0, truck:0, ev:0 };
+  bookings.forEach(b => byGenre[b.type] = (byGenre[b.type]||0)+1);
+  const maxG = Math.max(...Object.values(byGenre),1);
+  const byStatus = { active:0, reserved:0, completed:0, cancelled:0 };
+  bookings.forEach(b => byStatus[b.status] = (byStatus[b.status]||0)+1);
+  const maxS = Math.max(...Object.values(byStatus),1);
+
+  const allS = Object.values(spots);
+  const occPct = Math.round(allS.filter(s=>s.status!=='available'&&s.status!=='disabled').length/Math.max(allS.filter(s=>s.status!=='disabled').length,1)*100);
+
+  document.getElementById('reportGrid').innerHTML = `
+    <div class="report-card">
+      <h3>📊 Bookings by Vehicle Type</h3>
+      ${Object.entries(byGenre).map(([k,v])=>`
+        <div class="bar-row">
+          <div class="bar-label">${{car:'Car',bike:'Bike',truck:'Truck',ev:'EV'}[k]}</div>
+          <div class="bar-track"><div class="bar-fill ${k==='car'?'cyan':k==='bike'?'green':k==='truck'?'amber':'purple'}" style="width:${Math.round(v/maxG*100)}%"></div></div>
+          <div class="bar-count">${v}</div>
+        </div>`).join('')}
+    </div>
+
+    <div class="report-card">
+      <h3>📋 Bookings by Status</h3>
+      ${Object.entries(byStatus).map(([k,v])=>`
+        <div class="bar-row">
+          <div class="bar-label" style="width:90px">${k.charAt(0).toUpperCase()+k.slice(1)}</div>
+          <div class="bar-track"><div class="bar-fill ${k==='active'?'green':k==='completed'?'cyan':k==='reserved'?'amber':'red'}" style="width:${Math.round(v/maxS*100)}%"></div></div>
+          <div class="bar-count">${v}</div>
+        </div>`).join('')}
+    </div>
+
+    <div class="report-card">
+      <h3>💰 Revenue Summary</h3>
+      <div class="revenue-stat">
+        <div class="revenue-amount">₹${totalRev.toLocaleString('en-IN')}</div>
+        <div class="revenue-period">TOTAL COMPLETED SESSIONS</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px">
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center">
+          <div style="font-family:'Share Tech Mono',monospace;font-size:0.6rem;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase">Sessions</div>
+          <div style="font-family:'Rajdhani',sans-serif;font-size:1.8rem;font-weight:700;color:var(--cyan)">${bookings.filter(b=>b.status==='completed').length}</div>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center">
+          <div style="font-family:'Share Tech Mono',monospace;font-size:0.6rem;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase">Avg Fee</div>
+          <div style="font-family:'Rajdhani',sans-serif;font-size:1.8rem;font-weight:700;color:var(--amber)">₹${bookings.filter(b=>b.status==='completed').length?Math.round(totalRev/bookings.filter(b=>b.status==='completed').length):0}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="report-card">
+      <h3>🅿️ Occupancy Rate</h3>
+      <div class="occ-ring-wrap">
+        <div class="occ-ring" style="--occ-pct:${occPct}%">
+          <div class="occ-ring-val">${occPct}%</div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:center;gap:20px">
+        <div class="leg-item"><div class="leg-dot occup"></div>Occupied (${occPct}%)</div>
+        <div class="leg-item"><div class="leg-dot avail"></div>Free (${100-occPct}%)</div>
+      </div>
+    </div>`;
+}
+
+// ═══ MODALS ═══
+function openBookingModal(spotId) {
+  currentEditBookingId = null;
+  document.getElementById('bookingModalTitle').textContent = 'New Booking';
+  document.getElementById('bookingSaveBtn').textContent = 'Confirm Booking';
+  document.getElementById('bPlate').value='';
+  document.getElementById('bOwner').value='';
+  document.getElementById('bPhone').value='';
+  document.getElementById('bDuration').value=2;
+  document.getElementById('bStatus').value='active';
+  document.getElementById('bType').value='car';
+  const now = new Date();
+  document.getElementById('bDate').value = now.toISOString().split('T')[0];
+  document.getElementById('bTime').value = now.toTimeString().slice(0,5);
+  populateSpotDropdown(spotId||'');
+  if (spotId) { document.getElementById('bSpot').value=spotId; document.getElementById('bookingSpotInfo').textContent=`Selected Spot: ${spotId}`; }
+  else document.getElementById('bookingSpotInfo').textContent='Choose a spot from the dropdown';
+  calcFee();
+  document.getElementById('bookingOverlay').classList.add('open');
+}
+
+function quickBook(spotId) {
+  showSection('bookings', document.querySelectorAll('.nav-btn')[1]);
+  setTimeout(()=>openBookingModal(spotId), 100);
+}
+
+function openVehicleModal() {
+  currentEditVehicleId = null;
+  document.getElementById('vehicleModalTitle').textContent = 'Register Vehicle';
+  document.getElementById('vehicleSaveBtn').textContent = 'Register';
+  ['vPlate','vOwner','vPhone','vModel','vColor'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('vType').value='car';
+  document.getElementById('vehicleOverlay').classList.add('open');
+}
+
+function closeOverlay(id) {
+  document.getElementById(id).classList.remove('open');
+  if (id==='bookingOverlay') currentEditBookingId=null;
+  if (id==='vehicleOverlay') currentEditVehicleId=null;
+}
+
+function populateSpotDropdown(selected='') {
+  const sel = document.getElementById('bSpot');
+  const avail = Object.values(spots).filter(s=>s.status==='available'||s.id===selected);
+  sel.innerHTML = '<option value="">-- Select Spot --</option>' +
+    avail.map(s=>`<option value="${s.id}" ${s.id===selected?'selected':''}>Floor ${s.floor} — Spot ${s.num} (${s.id})</option>`).join('');
+}
+
+function calcFee() {
+  const type = document.getElementById('bType').value;
+  const dur = parseInt(document.getElementById('bDuration').value)||1;
+  const rate = RATES[type]||30;
+  const fee = rate * dur;
+  document.getElementById('feeDisplay').textContent = '₹'+fee;
+  document.getElementById('feeBreakdown').textContent = `₹${rate}/hr × ${dur}hr`;
+}
+
+function setFloor(n, el) {
+  currentFloor = n;
+  document.querySelectorAll('.floor-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderParkingGrid();
+}
+
+// ═══ SECTIONS ═══
+function showSection(name, btn) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.add('hidden'));
+  document.getElementById('sec-'+name).classList.remove('hidden');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+
+// ═══ TOAST ═══
+let toastTimer;
+function toast(type, icon, msg) {
+  const el = document.getElementById('toast');
+  document.getElementById('toastIcon').textContent = icon;
+  document.getElementById('toastMsg').textContent = msg;
+  el.className = `toast ${type} show`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('show'), 3200);
+}
+
+// ═══ CLOCK ═══
+function tick() {
+  const el = document.getElementById('liveClock');
+  if (el) el.textContent = new Date().toLocaleString('en-IN',{weekday:'short',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+setInterval(tick, 1000); tick();
+
+// ═══ SEED DEMO ═══
+async function seedDemo() {
+  await loadAll();
+  if (bookings.length > 0) return;
+
+  const demoBookings = [
+    { spot:'1-3', plate:'AP09CD4321', owner:'Ravi Kumar',    phone:'9876543210', type:'car',   duration:3, fee:90,  status:'active',    entryTime:'2026-03-27T09:00', createdAt:new Date().toISOString() },
+    { spot:'1-7', plate:'TS08AB1234', owner:'Priya Sharma',  phone:'9876500001', type:'bike',  duration:2, fee:30,  status:'active',    entryTime:'2026-03-27T10:30', createdAt:new Date().toISOString() },
+    { spot:'1-12',plate:'MH12CD5678',owner:'Amit Singh',    phone:'9876500002', type:'ev',    duration:4, fee:100, status:'reserved',  entryTime:'2026-03-27T14:00', createdAt:new Date().toISOString() },
+    { spot:'2-2', plate:'KA03EF9012', owner:'Sneha Reddy',   phone:'9876500003', type:'truck', duration:5, fee:300, status:'completed', entryTime:'2026-03-26T08:00', createdAt:new Date().toISOString() },
+    { spot:'2-8', plate:'TN22GH3456', owner:'Suresh Babu',   phone:'9876500004', type:'car',   duration:2, fee:60,  status:'completed', entryTime:'2026-03-26T11:00', createdAt:new Date().toISOString() },
+  ];
+
+  const demoVehicles = [
+    { plate:'AP09CD4321', owner:'Ravi Kumar',   type:'car',  phone:'9876543210', model:'Hyundai Creta', color:'White',  createdAt:new Date().toISOString() },
+    { plate:'TS08AB1234', owner:'Priya Sharma', type:'bike', phone:'9876500001', model:'Honda Activa',  color:'Blue',   createdAt:new Date().toISOString() },
+    { plate:'MH12CD5678', owner:'Amit Singh',   type:'ev',   phone:'9876500002', model:'Tata Nexon EV', color:'Silver', createdAt:new Date().toISOString() },
+  ];
+
+  const tx = db.transaction(['bookings','vehicles','spots'],'readwrite');
+  demoBookings.forEach(b => {
+    tx.objectStore('bookings').add(b);
+    if (b.status==='active'||b.status==='reserved') {
+      const s = spots[b.spot];
+      if (s) { s.status=b.status; tx.objectStore('spots').put(s); }
+    }
+  });
+  demoVehicles.forEach(v => { try { tx.objectStore('vehicles').add(v); } catch(e){} });
+  tx.oncomplete = () => loadAll();
+}
+
+// ═══ INIT ═══
+initDB();
+</script>
+</body>
+</html>
